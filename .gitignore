@@ -4,11 +4,19 @@ frontend/dist/
 
 # Python
 /\.venv/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
 backend/.venv/
 backend/__pycache__/
 backend/.pytest_cache/
 backend/.mypy_cache/
 backend/.ruff_cache/
+
+# Local env pull files
+frontend/.env.vercel
+frontend/.env.vercel.prod
 
 # Env and OS
 *.env
