@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deepfake Detector · Visual prototype</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15M2 12H22"/></svg>Deepfake Detector</div><span class="pill">Visual prototype</span></header>
+<main>
+<div class="row title"><div><div class="over">Local analysis / 01</div><h1>Frame inspector</h1></div>
+<div class="controls"><button id="demo">Reset sample</button><button id="open" class="hot">Open media +</button>
+<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" id="file" hidden></div></div>
+<p>Compare a frame with its edge map. These measurements cannot determine if an image is real or fake.</p>
+<section><div class="card">
+<div class="row"><b id="name">Sample landscape</b><span class="over" id="size"></span></div>
+<canvas id="frame" width="960" height="540" aria-label="Frame with adjustable edge overlay"></canvas>
+<video id="video" hidden muted playsinline preload="metadata"></video>
+<div id="scrub" hidden><label for="position">Video position</label><input id="position" type="range" min="0" value="0" step=".05"></div>
+<div class="row"><label for="mix">Edge overlay</label><output id="amount"></output></div>
+<input id="mix" type="range" min="0" max="100" value="26">
+</div><aside class="card">
+<div class="over">Frame statistics</div><h2>Brightness</h2>
+<canvas id="hist" width="486" height="170" aria-label="Histogram of pixel brightness"></canvas>
+<div class="row dim"><small>Shadows</small><small>Highlights</small></div>
+<div class="metric"><span>Mean luminance</span><strong id="light"></strong></div>
+<div class="metric"><span>Strong edges</span><strong id="detail"></strong></div>
+<p id="status" role="status">Adjust the overlay to reveal transitions in brightness. Files stay in this tab.</p>
+<button id="save">Save frame ↓</button></aside></section>
+</main>
+<footer><a href="https://github.com/groot736/deepfake-detector">Source code ↗</a><a href="https://groot736.github.io/groot736/">All projects ↗</a></footer>
+<script type="module" src="./app.js"></script>
+</body></html>

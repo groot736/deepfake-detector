@@ -1,5 +1,9 @@
 # Deepfake Detector · Media analysis prototype
 
+**[Open the interactive demo ↗](https://groot736.github.io/groot736/frames/)**
+
+Inspect local images and video frames with an adjustable edge overlay and brightness histogram. This tool cannot establish authenticity.
+
 A React and FastAPI project for uploading media, sampling video frames, displaying visual overlays and exploring analysis history.
 
 **Model status** — The current [inference service](backend/app/services/detector.py) scores frames using brightness. Its overlay highlights intensity gradients. The displayed labels and confidence values are demonstration outputs and cannot establish whether media is authentic.
