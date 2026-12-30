@@ -1,232 +1,64 @@
-# 🧠 AI Deepfake Detection Web App
+# Deepfake Detector · Media analysis prototype
 
-<p align="center">
-  <img src="https://img.shields.io/badge/AI-Deepfake%20Detection-blue" />
-  <img src="https://img.shields.io/badge/Frontend-React%20%2B%20Vite-61DAFB" />
-  <img src="https://img.shields.io/badge/Backend-FastAPI-009688" />
-  <img src="https://img.shields.io/badge/Status-Production%20Ready-success" />
-</p>
+A React and FastAPI project for uploading media, sampling video frames, displaying visual overlays and exploring analysis history.
 
-A **production-ready full-stack Deepfake Detection platform** that analyzes images/videos and predicts whether they are **Real or Fake** with **confidence scores and explainability (heatmaps)**.
+**Model status** — The current [inference service](backend/app/services/detector.py) scores frames using brightness. Its overlay highlights intensity gradients. The displayed labels and confidence values are demonstration outputs and cannot establish whether media is authentic.
 
----
+![Media analysis interface](assets/demo.png)
 
-# 🚀 Live Demo
+## How a request moves through the app
 
-* 🌐 Frontend: https://frontend-nine-phi-85.vercel.app
+1. [The client](frontend/src/api/client.js) submits a file or webcam frame as multipart data.
+2. [FastAPI](backend/app/api/v1/endpoints/detection.py) sends images and videos to the analysis service. Pillow handles images and OpenCV samples video frames.
+3. The service averages frame scores for videos and produces a visual overlay for a representative frame.
+4. [The history service](backend/app/services/history.py) stores file names, results, scores and timestamps in MongoDB. The dashboard supports filtering, summary statistics and CSV export.
 
+Use non-sensitive sample media for local testing. The API receives the files you select.
 
----
+## Run the API and client
 
-# 📸 Screenshots
+Use Python 3.11, Node.js with npm and a local MongoDB instance. The API can run without the separate TensorFlow training package.
 
-<p align="center">
-     <img src="assets/demo.png" alt="Deepfake Detector Demo" width="100%" />
-</p>
-
----
-
-# 🏗️ Architecture
-
-```
-User (Browser)
-     ↓
-React Frontend (Vite + Tailwind)
-     ↓
-FastAPI Backend (REST API)
-     ↓
-AI Model (CNN / TensorFlow)
-     ↓
-Prediction + Heatmap + Confidence
-```
-
----
-
-# ⚡ Features
-
-## 🔍 Core Detection
-
-* Upload **image/video**
-* Detect **Real / Fake**
-* Confidence score (0–1)
-
-## 🎥 Video Processing
-
-* Frame extraction (OpenCV)
-* Multi-frame inference
-* Aggregated prediction
-
-## 🧠 Explainable AI
-
-* Grad-CAM heatmaps
-* Highlight manipulated regions
-* Human-readable explanation
-
-## 📊 History Dashboard
-
-* Search + filter
-* Date range filtering
-* Analytics summary
-* CSV export
-
-## 📷 Real-Time Webcam
-
-* Live frame detection
-* Optimized performance pipeline
-
----
-
-# 🛠️ Local Setup
-
-## 1️⃣ Backend (FastAPI)
-
-```bash
-cd backend
-python -m venv .venv
+```sh
+git clone https://github.com/groot736/deepfake-detector.git
+cd deepfake-detector/backend
+python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+grep -v '^tensorflow==' requirements.txt > .venv/runtime.txt
+python -m pip install -r .venv/runtime.txt
+cp -n .env.example .env
 ```
 
-## 2️⃣ Frontend (React)
+Check `MONGO_URI`, `MONGO_DATABASE`, `MONGO_COLLECTION` and `ALLOWED_ORIGINS` in `.env` against [the API settings](backend/app/core/config.py). Use `http://localhost:5173` as the local frontend origin.
 
-```bash
+```sh
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+In a second terminal, from the repository root, run the frontend.
+
+```sh
 cd frontend
-npm install
-cp .env.example .env
+npm ci
 npm run dev
 ```
 
----
+Open [the interface](http://localhost:5173) or [interactive API docs](http://localhost:8000/docs). For a different API origin, set `VITE_API_BASE_URL` before starting Vite.
 
-# 🔌 API Endpoints
+## API and tests
 
-| Method | Endpoint                   | Description            |
-| ------ | -------------------------- | ---------------------- |
-| POST   | /api/v1/detect             | Image/Video detection  |
-| POST   | /api/v1/detect/live        | Webcam frame detection |
-| GET    | /api/v1/history            | Detection history      |
-| GET    | /api/v1/history/summary    | Analytics              |
-| GET    | /api/v1/history/export.csv | Export CSV             |
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/v1/detect` | Process an image or video |
+| POST | `/api/v1/detect/live` | Process an individual webcam frame |
+| GET | `/api/v1/history` | List and filter past results |
+| GET | `/api/v1/history/summary` | Summarize stored results |
+| GET | `/api/v1/history/export.csv` | Download a history report |
 
----
+Run `python -m pytest -q` in the activated backend environment. [The tests](backend/tests) cover API behavior. They do not measure detection accuracy.
 
-# 🗄️ Environment Variables
+## Training work
 
-## Backend (.env)
+[The CNN definition](backend/ml/deepfake_cnn.py) and [training script](backend/ml/train_eval_dummy.py) are separate from the running service. To evaluate a real model, use a dedicated training environment, connect trained weights to frame scoring, and report results on held-out data. The current overlay visualizes image gradients.
 
-```
-MONGO_URI=
-MONGO_DATABASE=
-MONGO_COLLECTION=
-MODEL_PATH=backend/artifacts/model.keras
-```
-
-## Frontend (.env)
-
-```
-VITE_API_URL=http://localhost:8000
-```
-
----
-
-# 🤖 Model Training
-
-Dataset format:
-
-```
-dataset/
-├── real/
-└── fake/
-```
-
-Run training:
-
-```bash
-python -m ml.train_eval_dummy --dataset-dir /path/to/dataset
-```
-
----
-
-# 🐳 Docker Setup
-
-```bash
-docker compose up --build
-```
-
----
-
-# ☁️ Deployment
-
-### Frontend
-
-* Deploy on **Vercel**
-
-### Backend
-
-* Deploy on **Render**
-
----
-
-# 🔥 Advanced Features
-
-* Grad-CAM explainability
-* Real-time webcam detection
-* Video deepfake analysis
-* Analytics dashboard
-
----
-
-# 🧩 Future Scope
-
-* 🎤 Audio deepfake detection
-* 🌐 Browser extension
-* 🔗 Blockchain media verification
-* ⚡ Model optimization (ONNX / TensorRT)
-
----
-
-# 🧪 Testing
-
-```bash
-cd backend
-pytest -q
-```
-
----
-
-# 🤝 Contributing
-
-Contributions are welcome!
-
-1. Fork the repo
-2. Create a new branch
-3. Commit changes
-4. Open PR
-
----
-
-# 🏆 Resume Line
-
-> Built an AI-powered Deepfake Detection system using React, FastAPI, and CNN models with real-time detection and explainable AI.
-
----
-
-# 💀 Author
-
-**Subhadeep Mondal**
-
----
-
-# ⭐ Support
-
-If you like this project:
-👉 Star ⭐ the repo
-👉 Share with others
-
----
-
-# 🚀 Final Note
-
-This project showcases **AI + Full Stack + Real-world impact**, making it a strong portfolio project for internships and placements.
+[Subhadeep Mondal](https://github.com/groot736)
